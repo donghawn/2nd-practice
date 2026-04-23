@@ -1,6 +1,8 @@
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
+import { motion } from 'framer-motion';
 import { ProductCard } from '../card/ProductCard';
+import { getFilterMotionProps, useFilterTransition } from './useFilterTransition';
 
 /**
  * ProductGrid 컴포넌트
@@ -48,23 +50,39 @@ export function ProductGrid({
     return acc;
   }, {});
 
+  const { renderList, phase, statusMap, deltas, registerItemEl } = useFilterTransition(products);
+  const isAnimating = phase !== 'idle';
+
   return (
     <Box sx={sx}>
       <Grid container spacing={spacing}>
-        {products.map((product) => (
-          <Grid key={product.id} size={size}>
-            <ProductCard
-              id={product.id}
-              title={product.title}
-              images={product.images}
-              type={product.type}
-              lux={product.lux}
-              kelvin={product.kelvin}
-              timeValue={timeValue}
-              onClick={onProductClick ? () => onProductClick(product) : undefined}
-            />
-          </Grid>
-        ))}
+        {renderList.map((product) => {
+          const status = statusMap.get(product.id) ?? 'persist';
+          const delta = deltas.get(product.id);
+          const motionProps = getFilterMotionProps(phase, status, delta);
+          return (
+            <Grid key={product.id} size={size}>
+              <motion.div
+                ref={(el) => registerItemEl(product.id, el)}
+                style={{
+                  willChange: isAnimating ? 'opacity, filter, transform' : 'auto',
+                }}
+                {...motionProps}
+              >
+                <ProductCard
+                  id={product.id}
+                  title={product.title}
+                  images={product.images}
+                  type={product.type}
+                  lux={product.lux}
+                  kelvin={product.kelvin}
+                  timeValue={timeValue}
+                  onClick={onProductClick ? () => onProductClick(product) : undefined}
+                />
+              </motion.div>
+            </Grid>
+          );
+        })}
       </Grid>
     </Box>
   );

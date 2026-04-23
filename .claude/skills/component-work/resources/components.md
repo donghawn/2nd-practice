@@ -119,5 +119,5 @@ Vibe Dictionary 텍소노미 v0.4 기반 분류. 번호는 텍소노미 카테�
 - Indicator: 범용 인디케이터 (`common/ui/Indicator.jsx`)
 - Placeholder: 스토리 예제용 FPO 플레이스홀더 시스템. Box/Image/Media/Text/Line/Paragraph/Card 서브컴포넌트 (`common/ui/Placeholder.jsx`)
 - FilterBar: 필터 바 (`components/templates/FilterBar.jsx`)
-- ProductGrid: Lumenstate 제품 카탈로그 그리드. ProductCard를 사용하고 `timeValue`를 전체에 공유, 브레이크포인트별 컬럼 수 커스터마이즈 (`components/templates/ProductGrid.jsx`)
+- ProductGrid: Lumenstate 제품 카탈로그 그리드. ProductCard를 사용하고 `timeValue`를 전체에 공유, 브레이크포인트별 컬럼 수 커스터마이즈. 필터 변경 시 exit(fade+blur) → move(H→V 축 분리 FLIP) → enter(fade-in) 3단계 900ms 전환 (`components/templates/ProductGrid.jsx`, `useFilterTransition.js`)
 - ProductShowcase: 제품 카탈로그 템플릿. 좌측 vertical tab 타입 필터(sticky) + 중앙 ProductGrid를 StickyAsideCenterLayout으로 조합. products에서 고유 type 자동 추출 (`components/templates/ProductShowcase.jsx`)
