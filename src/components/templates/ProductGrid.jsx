@@ -20,7 +20,7 @@ import { getFilterMotionProps, useFilterTransition } from './useFilterTransition
  *
  * Props:
  * @param {Array} products - 제품 배열. 각 아이템은 { id, title, images, type, lux, kelvin } [Required]
- * @param {number} timeValue - 0(낮)~1(밤) 사이의 전역 시간 값 [Optional, 기본값: 0]
+ * @param {number} timeValue - 0(낮)~1(밤) 직접 지정. 생략 시 ProductCard 가 전역 타임라인 자동 구독 [Optional]
  * @param {object} columns - 브레이크포인트별 컬럼 수 [Optional, 기본값: { xs: 2, sm: 3, md: 4, lg: 5, xl: 5 }]
  * @param {number|object} spacing - MUI Grid spacing [Optional, 기본값: 3]
  * @param {function} onProductClick - 제품 클릭 핸들러 (product 객체 인자로 전달) [Optional]
@@ -35,7 +35,7 @@ import { getFilterMotionProps, useFilterTransition } from './useFilterTransition
  */
 export function ProductGrid({
   products,
-  timeValue = 0,
+  timeValue,
   columns = { xs: 2, sm: 3, md: 4, lg: 5, xl: 5 },
   spacing = 3,
   onProductClick,

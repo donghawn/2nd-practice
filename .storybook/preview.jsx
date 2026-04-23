@@ -1,7 +1,5 @@
-import { ThemeProvider } from '@mui/material/styles';
-import CssBaseline from '@mui/material/CssBaseline';
-
-import { defaultTheme } from '../src/styles/themes';
+import { TimelineProvider } from '../src/app/TimelineProvider';
+import { FloatingTimelineControl } from '../src/components/navigation/FloatingTimelineControl';
 
 // Google Fonts 로드 (Material Symbols + 기본 폰트)
 const googleFonts = [
@@ -61,12 +59,12 @@ const preview = {
   },
   decorators: [
     (Story) => (
-      <ThemeProvider theme={defaultTheme}>
-        <CssBaseline />
+      <TimelineProvider initialHour={12}>
         <div style={{ width: '100%', paddingTop: '40px' }}>
           <Story />
         </div>
-      </ThemeProvider>
+        <FloatingTimelineControl />
+      </TimelineProvider>
     ),
   ],
 };

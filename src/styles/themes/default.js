@@ -18,6 +18,7 @@
  */
 
 import { createTheme } from '@mui/material/styles';
+import { withTimelineTransition } from './_timelineTransition';
 
 // ============================================================
 // Lumenstate Brand Colors (4색 제한)
@@ -404,12 +405,14 @@ const transitions = {
 // ============================================================
 const components = {
   MuiCssBaseline: {
-    styleOverrides: {
-      body: {
-        scrollbarWidth: 'thin',
-        backgroundColor: BRAND_COLORS.wallTintWhite,
-      },
-    },
+    /**
+     * body 의 backgroundColor / color 는 **일부러 생략**한다. MUI CssBaseline 이
+     * 자동으로 `palette.background.default` 와 `palette.text.primary` 를 적용하므로,
+     * 하드코딩하면 Timeline 보간이 깨진다 (라이트 bg 가 전환 구간에도 잔존).
+     */
+    styleOverrides: withTimelineTransition({
+      scrollbarWidth: 'thin',
+    }),
   },
   MuiButton: {
     styleOverrides: {

@@ -1,9 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 export const FILTER_TRANSITION = {
-  durations: { exit: 800, move: 1200, enter: 450 },
+  /**
+   * 체감상 "눌렀을 때 바로 반응" 수준으로 단축 (총 ~0.8s).
+   *   exit 300ms → move 450ms → enter 200ms (overlap 120ms)
+   *   = 830ms 안에 세 단계가 끝난다.
+   */
+  durations: { exit: 300, move: 450, enter: 200 },
   /** 다음 스테이지가 이전 스테이지 완료 전에 얼마만큼 앞당겨 시작되는지(ms) */
-  overlap: { moveToEnter: 300 },
+  overlap: { moveToEnter: 120 },
   blur: 8,
   ease: [0.32, 0.72, 0, 1],
   moveEase: [0.22, 1, 0.36, 1],

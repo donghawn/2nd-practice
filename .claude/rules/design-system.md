@@ -32,7 +32,12 @@ sx={{ p: 2, m: 3, gap: 1 }}
 ```
 
 #### 아이콘
-- @mui/icons-material, pixelarticons 아이콘 우선 사용
+- **`lucide-react` 를 기본 아이콘 시스템으로 사용** (1px stroke 기본값)
+- 전역 기본 stroke 는 `LucideProvider strokeWidth={1}` 로 주입되어 있음 (`src/app/TimelineProvider.jsx`). 개별 아이콘에서 stroke 를 지정하지 말 것 — 강조가 필요할 때만 `strokeWidth={ 1.5 | 2 }` 로 override
+- named import 사용: `import { Sun, Moon, Search } from 'lucide-react'`
+- `size` 는 prop 으로 제어 (기본 24). 색상은 parent 의 `color` 를 상속 → `sx={ { color: 'text.primary' } }` 같은 시멘틱 토큰으로 제어
+- MUI 컴포넌트 인터페이스(예: `IconButton` 의 `startIcon`)와 호환 이슈가 있을 때만 `@mui/icons-material` 사용
+- 비트맵·픽셀 무드가 필요할 때만 `pixelarticons` 사용
 - `src/stories/style/Icons.stories.jsx` 참고
 
 ## 스타일링 규칙

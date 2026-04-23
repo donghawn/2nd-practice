@@ -14,6 +14,7 @@
  */
 
 import { createTheme } from '@mui/material/styles';
+import { withTimelineTransition } from './_timelineTransition';
 import {
   BRAND_COLORS,
   typography,
@@ -183,13 +184,10 @@ const darkShadows = [
 // ============================================================
 const darkComponents = {
   MuiCssBaseline: {
-    styleOverrides: {
-      body: {
-        scrollbarWidth: 'thin',
-        backgroundColor: BRAND_COLORS.warmBlack,
-        color: BRAND_COLORS.warmWhite,
-      },
-    },
+    /** body bg/color 는 MUI CssBaseline 이 palette 에서 자동 적용 — 하드코딩하지 않는다. */
+    styleOverrides: withTimelineTransition({
+      scrollbarWidth: 'thin',
+    }),
   },
   MuiButton: {
     styleOverrides: {

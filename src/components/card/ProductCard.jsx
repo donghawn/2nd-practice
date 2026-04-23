@@ -3,6 +3,7 @@ import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
 import { CustomCard } from './CustomCard';
+import { TimeBlendImage } from '../media/TimeBlendImage';
 
 /**
  * ProductCard 컴포넌트
@@ -12,9 +13,10 @@ import { CustomCard } from './CustomCard';
  * 동일한 장면이 시간의 흐름 속에서 어떻게 변주되는지 단일 썸네일에 담는다.
  *
  * 동작 방식:
- * 1. `images[0]`를 낮 장면으로, `images[1]`을 밤 장면으로 겹쳐 렌더한다.
- * 2. `timeValue`(0~1)로 밤 이미지의 opacity를 조정해 장면을 블렌딩한다
- *    (0: 완전한 낮, 1: 완전한 밤). 전역 시간 상태를 구독하여 사용.
+ * 1. `images[0]`를 낮 장면으로, `images[1]`을 밤 장면으로 `TimeBlendImage` 에
+ *    위임해 겹쳐 렌더한다.
+ * 2. `timeValue` 를 명시하면 그 값으로, 없으면 **전역 타임라인(`useTimeline`)
+ *    을 자동 구독**해 블렌딩된다.
  * 3. 가격/별점/CTA 같은 UI 크롬은 의도적으로 제거한다 (Immanence).
  *    카드는 조용히 "장면"으로 존재하고, 메타는 제목과 캡션으로 최소화한다.
  * 4. `ref`를 forwarding하고 미디어에 `data-shared-id`를 부여해,
@@ -25,7 +27,7 @@ import { CustomCard } from './CustomCard';
  * @param {string|number} id - 제품 식별자. sharedId 기본값 생성에 사용 [Required]
  * @param {string} title - 제품명 [Required]
  * @param {string[]} images - [dayImageSrc, nightImageSrc] 순서의 이미지 쌍 [Required]
- * @param {number} timeValue - 0(낮)~1(밤) 사이의 시간 값 [Optional, 기본값: 0]
+ * @param {number} timeValue - 0(낮)~1(밤) 직접 지정. 생략 시 전역 타임라인 자동 구독 [Optional]
  * @param {string} type - 제품 타입 (ceiling, stand, wall, desk). Chip으로 표시 [Optional]
  * @param {number} lux - 조도 값 (lx). 제목 하단에 표시 [Optional]
  * @param {number} kelvin - 색온도 값 (K). 제목 하단에 표시 [Optional]
@@ -50,7 +52,7 @@ const ProductCard = forwardRef(function ProductCard({
   id,
   title,
   images = [],
-  timeValue = 0,
+  timeValue,
   type,
   lux,
   kelvin,
@@ -61,65 +63,21 @@ const ProductCard = forwardRef(function ProductCard({
   ...props
 }, ref) {
   const [dayImage, nightImage] = images;
-  /** 0~1 범위 클램프 */
-  const blend = Math.min(Math.max(timeValue, 0), 1);
   const sharedKey = sharedId || (id != null ? `product-${id}` : undefined);
 
   /**
-   * Day / Night 이미지를 겹쳐 렌더하는 미디어 슬롯.
-   * 밤 이미지의 opacity 만으로 블렌드하여 낮에서 밤으로 자연스럽게 전이된다.
+   * Day / Night 블렌드는 공통 TimeBlendImage 로 위임.
+   * `timeValue` 가 주어지면 명시값 사용, 없으면 전역 타임라인 자동 구독.
    */
   const mediaSlot = (
-    <Box
-      data-shared-id={sharedKey}
-      sx={{
-        position: 'absolute',
-        inset: 0,
-        overflow: 'hidden',
-        backgroundColor: 'grey.100',
-      }}
-    >
-      {dayImage && (
-        <Box
-          component="img"
-          src={dayImage}
-          alt=""
-          aria-hidden
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-          }}
-        />
-      )}
-      {nightImage && (
-        <Box
-          component="img"
-          src={nightImage}
-          alt={title}
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            opacity: blend,
-            transition: 'opacity 600ms ease-out',
-          }}
-        />
-      )}
-      {!dayImage && !nightImage && (
-        <Box
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            backgroundColor: 'grey.200',
-          }}
-        />
-      )}
-    </Box>
+    <TimeBlendImage
+      dayImage={ dayImage }
+      nightImage={ nightImage }
+      alt={ title }
+      timeValue={ timeValue }
+      sharedId={ sharedKey }
+      sx={ { position: 'absolute', inset: 0 } }
+    />
   );
 
   return (

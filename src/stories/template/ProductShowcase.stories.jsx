@@ -1,10 +1,20 @@
-import { useState } from 'react';
 import Box from '@mui/material/Box';
-import Slider from '@mui/material/Slider';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { ProductShowcase } from '../../components/templates/ProductShowcase';
 import { products } from '../../data/products';
+import { useTimeline } from '../../app/TimelineProvider';
+import { getTimelineBlend } from '../../styles/themes/createTimelineTheme';
+
+/**
+ * Timeline 구독 래퍼 — 전역 `hour` 을 `getTimelineBlend` 로 변환해 timeValue 로 주입.
+ * ProductShowcase 자체는 timeValue prop 을 유지하므로, 이 래퍼가 컨텍스트와의
+ * 브릿지 역할만 한다. 하단 FloatingTimelineControl 로 hour 이 바뀌면 이미지
+ * 블렌드가 테마와 같은 곡선으로 함께 흐른다.
+ */
+function TimelineAwareShowcase(props) {
+  const { hour } = useTimeline();
+  const timeValue = getTimelineBlend(hour);
+  return <ProductShowcase { ...props } timeValue={ timeValue } />;
+}
 
 export default {
   title: 'Template/ProductShowcase',
@@ -17,21 +27,22 @@ export default {
         component: `
 ## ProductShowcase
 
-좌측에 vertical tab 필터, 중앙에 \`ProductGrid\`를 배치한 제품 카탈로그 템플릿입니다.
-레이아웃은 \`StickyAsideCenterLayout\`을 사용해 좌측 필터가 sticky로 고정되고,
-그리드는 페이지 기준 시각적 정중앙에 배치됩니다.
+타입 탭 필터와 \`ProductGrid\`를 화면 폭 전체에 채우는 카탈로그 템플릿입니다.
+좌측 sticky aside + 우측 main 의 2-컬럼 풀 폭 그리드이며, 필터는 뷰포트 폭에 따라
+자동으로 방향이 전환됩니다.
 
 ### 동작 방식
 
 1. \`products\` 배열에서 고유한 \`type\` 값을 자동으로 추출해 탭을 구성합니다.
-2. \`All\` + 각 타입 탭이 vertical 방향으로 나열됩니다.
+2. \`All\` + 각 타입 탭이 데스크탑에서는 vertical, 모바일에서는 horizontal로 나열됩니다.
 3. 선택된 타입에 따라 products를 필터링해 \`ProductGrid\`에 전달합니다.
-4. \`timeValue\`는 그리드 전체에 동일하게 전달되어 낮/밤 블렌드가 동시에 흐릅니다.
+4. \`timeValue\`는 이 스토리들에서 **전역 \`useTimeline()\`** 을 구독해 \`getTimelineBlend(hour)\` 로 자동 도출됩니다. 하단 FloatingTimelineControl 로 hour 을 바꾸면 모든 스토리의 이미지 블렌드가 테마와 동시에 흐릅니다.
+5. \`title\` / \`description\` 은 그리드 위쪽에 중앙 정렬로 배치됩니다.
 
 ### 반응형
 
-- **md 이상**: 좌측 aside + 중앙 그리드 + 우측 빈 대칭 영역
-- **md 미만**: aside가 상단, 그리드가 하단으로 스택
+- **md 이상**: 좌측 vertical tab(sticky, asideSize=2) + 우측 main(나머지 10/12)
+- **md 미만**: 상단 horizontal scrollable tab + 하단 그리드 (스택)
         `,
       },
     },
@@ -41,11 +52,6 @@ export default {
       control: 'object',
       description: '제품 배열',
       table: { type: { summary: 'Product[]' } },
-    },
-    timeValue: {
-      control: { type: 'range', min: 0, max: 1, step: 0.01 },
-      description: '0(낮)~1(밤) 전역 시간 값',
-      table: { type: { summary: 'number' }, defaultValue: { summary: '0' } },
     },
     initialType: {
       control: 'text',
@@ -72,10 +78,15 @@ export default {
       description: 'ProductGrid 간격',
       table: { type: { summary: 'number' }, defaultValue: { summary: '3' } },
     },
-    centerSize: {
-      control: { type: 'number', min: 4, max: 12 },
-      description: '중앙 콘텐츠 그리드 크기 (1-12)',
-      table: { type: { summary: 'number' }, defaultValue: { summary: '9' } },
+    asideSize: {
+      control: { type: 'number', min: 1, max: 6 },
+      description: '좌측 aside 컬럼 크기 (1-6, md 이상에서 적용)',
+      table: { type: { summary: 'number' }, defaultValue: { summary: '2' } },
+    },
+    columnSpacing: {
+      control: { type: 'number', min: 0, max: 8 },
+      description: 'aside ↔ main 그리드 spacing (MUI Grid 단위)',
+      table: { type: { summary: 'number' }, defaultValue: { summary: '2' } },
     },
     stickyTop: {
       control: { type: 'number', min: 0, max: 200 },
@@ -84,7 +95,12 @@ export default {
     },
     title: {
       control: 'text',
-      description: '쇼케이스 상단 제목',
+      description: '쇼케이스 상단 제목 (그리드 위쪽 중앙 정렬)',
+      table: { type: { summary: 'string' } },
+    },
+    description: {
+      control: 'text',
+      description: '제목 아래 한 줄 설명 (중앙 정렬)',
       table: { type: { summary: 'string' } },
     },
     onProductClick: {
@@ -100,82 +116,49 @@ export default {
   },
 };
 
-/** 전체 제품 카탈로그, All 탭 기본 선택 */
+/** 전체 제품 카탈로그, All 탭 기본 선택 — timeValue 는 전역 hour 에서 파생 */
 export const Default = {
   args: {
     products,
-    timeValue: 0,
     initialType: 'all',
   },
   render: (args) => (
     <Box sx={ { p: 4 } }>
-      <ProductShowcase { ...args } />
+      <TimelineAwareShowcase { ...args } />
     </Box>
   ),
 };
 
-/** 초기 선택을 Stand로 지정 */
+/** 초기 선택을 Stand 로 지정 */
 export const PreselectedType = {
   args: {
     products,
-    timeValue: 0.2,
     initialType: 'stand',
   },
   render: (args) => (
     <Box sx={ { p: 4 } }>
-      <ProductShowcase { ...args } />
+      <TimelineAwareShowcase { ...args } />
     </Box>
   ),
 };
 
-/** 상단 제목과 전역 타임라인 슬라이더 결합 */
+/**
+ * 상단 제목이 붙은 버전 — hour 조작은 하단 FloatingTimelineControl 로 통일.
+ * (export 이름은 기존 URL 호환을 위해 `WithTitleAndTimeline` 유지 — 과거
+ *  슬라이더 내장 구조의 잔재. 지금은 전역 컨트롤 하나에서 타임라인을 구독한다.)
+ */
 export const WithTitleAndTimeline = {
-  render: () => {
-    const [time, setTime] = useState(0.3);
-    return (
-      <Box sx={ { p: 4 } }>
-        <Stack
-          direction="row"
-          alignItems="center"
-          spacing={ 2 }
-          sx={ { mb: 4, px: 1, maxWidth: 640 } }
-        >
-          <Typography
-            variant="caption"
-            sx={ { letterSpacing: '0.12em', textTransform: 'uppercase' } }
-          >
-            Day
-          </Typography>
-          <Slider
-            value={ time }
-            min={ 0 }
-            max={ 1 }
-            step={ 0.01 }
-            onChange={ (_, v) => setTime(v) }
-            sx={ { flex: 1 } }
-          />
-          <Typography
-            variant="caption"
-            sx={ { letterSpacing: '0.12em', textTransform: 'uppercase' } }
-          >
-            Night
-          </Typography>
-        </Stack>
-        <ProductShowcase
-          products={ products }
-          timeValue={ time }
-          title="Collection"
-        />
-      </Box>
-    );
-  },
+  render: () => (
+    <Box sx={ { p: 4 } }>
+      <TimelineAwareShowcase products={ products } title="Collection" />
+    </Box>
+  ),
 };
 
 /** 커스텀 라벨: 한글 타입명 노출 */
 export const CustomLabels = {
   args: {
     products,
-    timeValue: 0,
     allLabel: '전체',
     typeLabels: {
       ceiling: '실링',
@@ -186,22 +169,21 @@ export const CustomLabels = {
   },
   render: (args) => (
     <Box sx={ { p: 4 } }>
-      <ProductShowcase { ...args } />
+      <TimelineAwareShowcase { ...args } />
     </Box>
   ),
 };
 
-/** 좁은 중앙 (centerSize=6) — 필터에 더 많은 공간 할애 */
-export const NarrowCenter = {
+/** 넓은 aside (asideSize=4) — 필터에 더 많은 공간 할애 */
+export const WideAside = {
   args: {
     products,
-    timeValue: 0,
-    centerSize: 6,
+    asideSize: 4,
     gridColumns: { xs: 2, sm: 2, md: 3, lg: 3, xl: 3 },
   },
   render: (args) => (
     <Box sx={ { p: 4 } }>
-      <ProductShowcase { ...args } />
+      <TimelineAwareShowcase { ...args } />
     </Box>
   ),
 };

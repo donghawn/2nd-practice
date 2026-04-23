@@ -11,6 +11,9 @@ export { default as AspectMedia } from './AspectMedia.jsx';
 // ImageTransition - 인덱스 기반 이미지 트랜지션
 export { ImageTransition } from './ImageTransition.jsx';
 
+// TimeBlendImage - 낮/밤 이미지 쌍을 전역 타임라인에 맞춰 블렌드
+export { TimeBlendImage } from './TimeBlendImage.jsx';
+
 // ImageCarousel - 이미지 캐러셀 + 인디케이터
 export { ImageCarousel } from './ImageCarousel.jsx';
 

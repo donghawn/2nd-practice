@@ -16,6 +16,11 @@ import archLightGalleryNight from '../assets/brand-mood/arch-light-gallery-night
 import splitDiscMeditationNight from '../assets/brand-mood/split-disc-meditation-night.png';
 import capsuleLampLoftNight from '../assets/brand-mood/capsule-lamp-loft-night.png';
 
+// Import elevation moving videos (스크롤 스크러빙용)
+import set1Moving from '../assets/elevation/set1_moving.mp4';
+import set2Moving from '../assets/elevation/set2_moving.mp4';
+import set3Moving from '../assets/elevation/set3_moving.mp4';
+
 export const content = {
   // Brand information
   brand: {
@@ -81,6 +86,17 @@ export const content = {
   products: {
     sectionTitle: 'Product Showcase',
     sectionSubtitle: 'Explore brightness and color temperature changes throughout the day',
+  },
+
+  // Brand Elevation — 가로 스크롤 + 비디오 스크러빙 시퀀스
+  brandElevation: {
+    sectionTitle: 'Elevation',
+    sectionSubtitle: 'Series studies — scroll to traverse the moving elevations.',
+    slides: [
+      { id: 'set1', label: 'Set 01', caption: 'Series one — open silhouette', video: set1Moving },
+      { id: 'set2', label: 'Set 02', caption: 'Series two — glass diffusion', video: set2Moving },
+      { id: 'set3', label: 'Set 03', caption: 'Series three — night composition', video: set3Moving },
+    ],
   },
 
   // Footer (if needed later)
