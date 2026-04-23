@@ -14,6 +14,48 @@ const DEFAULT_PRESETS = [
 ];
 
 /**
+ * 개별 Tab 에 직접 박는 sx — Tabs 의 descendant 셀렉터보다 specificity 가 높아
+ * MUI Tab 내부 typography 기본값(theme.typography.button)을 반드시 덮는다.
+ * AppShell DefaultLogo 워드마크 톤: letterSpacing 0.2em · textTransform none ·
+ * 활성 700 / 비활성 500 · 사이즈는 보조 네비 위계에 맞춰 로고보다 살짝 작은 0.72rem.
+ */
+const TAB_SX = {
+  minHeight: 56,
+  minWidth: 0,
+  px: 2.5,
+  py: 0.75,
+  /**
+   * `!important` — MUI Tab 은 `theme.typography.button` 기반 기본 typography 를
+   * styled() 로 `.MuiTab-root` 에 찍는다. sx 가 만드는 클래스와 specificity 가
+   * 동률(0,1,0) 이라 stylesheet 삽입 순서에 따라 이기지 못하는 케이스가 생긴다.
+   * 핵심 4개 속성(fontSize · fontWeight · letterSpacing · textTransform) 에
+   * `!important` 를 박아 환경 독립적으로 덮어쓴다.
+   */
+  fontSize: '0.72rem !important',
+  fontWeight: '500 !important',
+  letterSpacing: '0.2em !important',
+  textTransform: 'none !important',
+  color: 'text.secondary',
+  opacity: 0.55,
+  transition: 'color 300ms cubic-bezier(0.32, 0.72, 0, 1), opacity 300ms cubic-bezier(0.32, 0.72, 0, 1), font-weight 300ms cubic-bezier(0.32, 0.72, 0, 1)',
+  '& .MuiTab-iconWrapper': {
+    marginBottom: '4px',
+  },
+  '& svg': {
+    color: 'inherit',
+    transition: 'color 300ms cubic-bezier(0.32, 0.72, 0, 1)',
+  },
+  '&:hover': {
+    opacity: 0.85,
+  },
+  '&.Mui-selected': {
+    color: 'text.primary',
+    opacity: 1,
+    fontWeight: '700 !important',
+  },
+};
+
+/**
  * 현재 hour 에 가장 가까운 프리셋 hour 를 반환.
  * Tabs 의 활성 indicator 가 항상 어딘가에 붙어있도록 한다.
  */
@@ -90,34 +132,9 @@ export function FloatingTimelineControl({
         TabIndicatorProps={ { sx: { display: 'none' } } }
         sx={ {
           minHeight: 56,
-          /** indicator 라인 완전 제거 — 활성 구분은 라벨의 컬러/웨이트만으로. */
+          /** indicator 라인 완전 제거 — 활성 구분은 라벨의 컬러/웨이트/opacity 만으로. */
           '& .MuiTabs-indicator': {
             display: 'none',
-          },
-          '& .MuiTab-root': {
-            minHeight: 56,
-            minWidth: 0,
-            px: 2.5,
-            py: 0.75,
-            fontSize: '0.6875rem',
-            fontWeight: 500,
-            letterSpacing: '0.04em',
-            textTransform: 'none',
-            color: 'text.secondary',
-            transition: 'color 300ms cubic-bezier(0.32, 0.72, 0, 1), font-weight 300ms cubic-bezier(0.32, 0.72, 0, 1)',
-            /** 아이콘은 활성 여부와 상관없이 항상 full visibility */
-            '& svg': {
-              color: 'text.primary',
-            },
-          },
-          /** 활성 구분은 라벨의 프라이머리 컬러 + 볼드만. 밑줄·배경 fill 없음. */
-          '& .MuiTab-root.Mui-selected': {
-            color: 'text.primary',
-            fontWeight: 600,
-          },
-          /** iconPosition="top" 시 MUI 기본 margin 을 override 해 간격을 4px 로 좁힌다. */
-          '& .MuiTab-iconWrapper': {
-            marginBottom: '4px !important',
           },
         } }
       >
@@ -129,6 +146,7 @@ export function FloatingTimelineControl({
             iconPosition="top"
             label={ p.label }
             disableRipple
+            sx={ TAB_SX }
           />
         )) }
       </Tabs>

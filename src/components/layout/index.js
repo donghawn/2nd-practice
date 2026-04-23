@@ -32,3 +32,9 @@ export { PageContainer } from './PageContainer.jsx';
 // AppShell - 반응형 앱 셸
 export { AppShell } from './AppShell.jsx';
 export { useAppShell } from './useAppShell.js';
+
+// CheckoutLayout - 격리된 체크아웃 셸
+export { CheckoutLayout } from './CheckoutLayout.jsx';
+
+// Footer - 브랜드 푸터
+export { Footer } from './Footer.jsx';

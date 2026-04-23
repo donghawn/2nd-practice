@@ -80,19 +80,6 @@ export const Default = {
     hero: heroProps,
     brandValue: {
       features: content.brandValue.features,
-      title: 'Brand Values',
-    },
-  },
-  render: (args) => <TopSection { ...args } />,
-};
-
-/** Hero 의 height 를 줄여 한 화면에 두 섹션이 모두 보이는 형태 */
-export const CompactHero = {
-  args: {
-    hero: { ...heroProps, height: '60vh' },
-    brandValue: {
-      features: content.brandValue.features,
-      title: 'Brand Values',
     },
   },
   render: (args) => <TopSection { ...args } />,

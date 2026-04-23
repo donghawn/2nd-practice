@@ -1,7 +1,6 @@
 import { forwardRef } from 'react';
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
-import Typography from '@mui/material/Typography';
 import { CircleDot, Repeat, Activity } from 'lucide-react';
 import LineGrid from '../layout/LineGrid';
 import { BrandValueCard } from '../card/BrandValueCard';
@@ -35,13 +34,12 @@ const DEFAULT_ICON_MAP = {
  * Props:
  * @param {Array} features - 표시할 brand value 항목 배열. 각 아이템은 { id, icon, title, description, detailedDescription } [Optional, 기본값: content.brandValue.features]
  * @param {object} iconMap - icon 문자열 → ReactNode 매핑. DEFAULT_ICON_MAP 과 머지된다 [Optional]
- * @param {string} title - 섹션 상단 제목. 생략 시 미렌더 [Optional]
  * @param {string} cardVariant - 내부 카드 variant ('outlined' | 'elevation' | 'ghost' | 'filled') [Optional, 기본값: 'ghost']
  * @param {string} cardPadding - 내부 카드 padding ('none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl') [Optional, 기본값: 'lg']
  * @param {object} sx - 외곽 Box 추가 스타일 [Optional]
  *
  * Example usage:
- * <BrandValueSection title="Brand Values" />
+ * <BrandValueSection />
  * <BrandValueSection
  *   features={ customFeatures }
  *   iconMap={ { Star: <StarIcon strokeWidth={ 1 } /> } }
@@ -50,7 +48,6 @@ const DEFAULT_ICON_MAP = {
 const BrandValueSection = forwardRef(function BrandValueSection({
   features = content.brandValue.features,
   iconMap,
-  title,
   cardVariant = 'ghost',
   cardPadding = 'lg',
   sx,
@@ -61,20 +58,6 @@ const BrandValueSection = forwardRef(function BrandValueSection({
 
   return (
     <Box ref={ ref } sx={ { width: '100%', ...sx } }>
-      { title && (
-        <Typography
-          variant="overline"
-          sx={ {
-            display: 'block',
-            px: { xs: 3, sm: 4, md: 6, lg: 8 },
-            py: 2,
-            color: 'text.secondary',
-            letterSpacing: '0.12em',
-          } }
-        >
-          { title }
-        </Typography>
-      ) }
       <LineGrid container gap={ 0 }>
         { features.map((f) => (
           <Grid key={ f.id } size={ { xs: 12, md: colSize } } sx={ { display: 'flex' } }>

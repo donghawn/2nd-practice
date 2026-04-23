@@ -45,11 +45,6 @@ prop 으로 덮어쓸 수 있습니다.
       description: 'icon 문자열 → ReactNode 매핑 (DEFAULT_ICON_MAP 과 머지)',
       table: { type: { summary: 'object' } },
     },
-    title: {
-      control: 'text',
-      description: '섹션 상단 제목 (생략 시 미렌더)',
-      table: { type: { summary: 'string' } },
-    },
     cardVariant: {
       control: 'select',
       options: ['outlined', 'elevation', 'ghost', 'filled'],
@@ -69,19 +64,6 @@ prop 으로 덮어쓸 수 있습니다.
 export const Default = {
   args: {
     features: content.brandValue.features,
-    title: 'Brand Values',
-  },
-  render: (args) => (
-    <Box>
-      <BrandValueSection { ...args } />
-    </Box>
-  ),
-};
-
-/** 제목 없이 카드만 — 다른 섹션과 결합할 때 사용하는 형태 */
-export const WithoutTitle = {
-  args: {
-    features: content.brandValue.features,
   },
   render: (args) => (
     <Box>
@@ -94,7 +76,6 @@ export const WithoutTitle = {
 export const OutlinedCards = {
   args: {
     features: content.brandValue.features,
-    title: 'Brand Values (Outlined)',
     cardVariant: 'outlined',
   },
   render: (args) => (

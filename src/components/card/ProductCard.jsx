@@ -76,6 +76,7 @@ const ProductCard = forwardRef(function ProductCard({
       alt={ title }
       timeValue={ timeValue }
       sharedId={ sharedKey }
+      layoutId={ sharedKey }
       sx={ { position: 'absolute', inset: 0 } }
     />
   );

@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import Box from '@mui/material/Box';
+import { useNavigate } from 'react-router-dom';
 import { useTimeline } from '../../app/TimelineProvider';
 import { getTimelineBlend } from '../../styles/themes/createTimelineTheme';
 import { content } from '../../data/content';
@@ -26,16 +27,14 @@ const DEFAULT_HERO = {
 /** BrandValueSection 디폴트 — content.brandValue.features 를 그대로 사용 */
 const DEFAULT_BRAND_VALUE = {
   features: content.brandValue.features,
-  title: 'Brand Values',
 };
 
 /**
  * LandingPage 컴포넌트
  *
- * Lumenstate 랜딩 페이지의 풀 합성. 상단 `TopSection` (HeroSection +
- * BrandValueSection) 과 하단 `ProductShowcase` (제품 카탈로그 + 타입 필터) 를
- * 세로로 결합한다. 페이지 단위 컴포넌트이므로 `components/page/` 아래에 위치한다
- * (template 들은 page 의 빌딩 블록).
+ * Lumenstate 랜딩 페이지의 풀 합성. `TopSection` (HeroSection + BrandValueSection)
+ * → `BrandElevationSection` → `ProductShowcase` 순으로 세로 결합한다. 페이지 단위
+ * 컴포넌트이므로 `components/page/` 아래에 위치한다 (template 들은 page 의 빌딩 블록).
  *
  * 동작 흐름:
  * 1. `useTimeline()` 의 hour 을 `getTimelineBlend(hour)` 로 변환해 timeValue 도출
@@ -63,6 +62,15 @@ const LandingPage = forwardRef(function LandingPage({
 }, ref) {
   const { hour } = useTimeline();
   const timeValue = getTimelineBlend(hour);
+  const navigate = useNavigate();
+
+  /**
+   * 제품 카드 클릭 시 상세로 이동. 상위에서 `productShowcase.onProductClick`
+   * 으로 override 하면 그 쪽이 우선한다.
+   */
+  const handleProductClick = (product) => {
+    navigate(`/product/${product.id}`);
+  };
 
   return (
     <Box ref={ ref } sx={ { width: '100%', ...sx } }>
@@ -83,6 +91,7 @@ const LandingPage = forwardRef(function LandingPage({
           timeValue={ timeValue }
           title={ content.products.sectionTitle }
           description={ content.products.sectionSubtitle }
+          onProductClick={ handleProductClick }
           { ...productShowcase }
         />
       </Box>

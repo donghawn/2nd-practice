@@ -4,6 +4,7 @@ import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import LineGrid from '../layout/LineGrid';
 import { TimeBlendImage } from '../media/TimeBlendImage';
+import RandomRevealText from '../kinetic-typography/RandomRevealText';
 
 /**
  * HeroSection 컴포넌트
@@ -14,12 +15,20 @@ import { TimeBlendImage } from '../media/TimeBlendImage';
  * 동작 방식:
  * 1. `LineGrid container` 모드로 12컬럼 Grid 를 구성한다.
  * 2. 좌측 메인 이미지(size=8)가 우측 보조 이미지(size=4)의 두 배 폭을 차지한다.
- * 3. 각 셀은 `height` 로 통일되고 이미지는 `objectFit: cover` 로 채워진다.
+ * 3. 섹션 높이는 좌측 셀이 결정한다 — 좌측은 `TimeBlendImage` 의 `naturalSize`
+ *    모드로 원본 비율대로 높이가 자연 결정. 우측 셀은 fill 모드로 둬서 stretch
+ *    된 셀 높이를 이미지가 꽉 채우게 하고 (`objectFit: cover`, 비율 거의
+ *    동일하므로 크롭 무시 가능), 좌측과 하단 라인이 정확히 맞물리게 한다 —
+ *    `naturalSize` 로 두면 컨테이너가 day 이미지 자연 높이까지만 차지해 셀
+ *    하단에 작은 빈 공간이 생기는 문제를 회피.
  * 4. 모바일(md 미만)에서는 두 이미지가 전폭(size=12)으로 세로 스택된다 —
  *    LineGrid 가 구분선 방향도 자동 전환한다.
  *
  * 좌측 셀 상단에는 `title` / `tagline` 을 오버레이할 수 있다 — 디스플레이
- * 세리프(Tiempos) 로 브랜드명을 크게, 바디 폰트로 태그라인을 얹는다.
+ * 세리프(Tiempos) 로 브랜드명을 크게, 바디 폰트로 태그라인을 얹는다. 둘 다
+ * `RandomRevealText` (trigger='mount') 로 랜딩 진입 시 blur→sharp 랜덤 reveal
+ * 애니메이션이 자동 재생된다 — 타이틀(delay 300ms · stagger 80ms) 이 먼저 드러난
+ * 뒤, tagline(delay 1100ms · stagger 40ms) 이 이어진다.
  *
  * 낮/밤 이미지 쌍이 주어지면 공통 `TimeBlendImage` 가 전역 타임라인을 구독해
  * 두 이미지를 블렌드한다. 밤 이미지가 없으면 `TimeBlendImage` 가 낮 이미지만 렌더.
@@ -33,7 +42,6 @@ import { TimeBlendImage } from '../media/TimeBlendImage';
  * @param {string} secondaryAlt - 보조 이미지 대체 텍스트 [Optional, 기본값: '']
  * @param {string} title - 좌측 상단 브랜드/헤드라인 [Optional]
  * @param {string} tagline - 제목 아래 한 줄 [Optional]
- * @param {string|number} height - 섹션 높이 (CSS 값) [Optional, 기본값: '80vh']
  * @param {object} sx - 외곽 Box 추가 스타일 [Optional]
  *
  * Example usage:
@@ -55,17 +63,18 @@ const HeroSection = forwardRef(function HeroSection({
   secondaryAlt = '',
   title,
   tagline,
-  height = '80vh',
   sx,
 }, ref) {
   return (
     <Box ref={ ref } sx={ { width: '100%', ...sx } }>
       <LineGrid container gap={ 0 }>
-        <Grid size={ { xs: 12, md: 8 } } sx={ { height, position: 'relative' } }>
+        <Grid size={ { xs: 12, md: 8 } } sx={ { position: 'relative' } }>
           <TimeBlendImage
             dayImage={ primaryImage }
             nightImage={ primaryNightImage }
             alt={ primaryAlt }
+            naturalSize
+            sx={ { backgroundColor: 'background.default' } }
           />
           { (title || tagline) && (
             <Box
@@ -97,7 +106,13 @@ const HeroSection = forwardRef(function HeroSection({
                     mb: { xs: 1, md: 2 },
                   } }
                 >
-                  { title }
+                  { /** 랜딩 진입 즉시(mount) 각 글자가 blur→sharp 랜덤 reveal. */ }
+                  <RandomRevealText
+                    text={ title }
+                    trigger="mount"
+                    delay={ 300 }
+                    stagger={ 80 }
+                  />
                 </Typography>
               ) }
               { tagline && (
@@ -116,17 +131,24 @@ const HeroSection = forwardRef(function HeroSection({
                     },
                   } }
                 >
-                  { tagline }
+                  { /** 타이틀이 대부분 드러난 뒤 tagline 이 등장하도록 delay 를 늘리고 stagger 는 좁게. */ }
+                  <RandomRevealText
+                    text={ tagline }
+                    trigger="mount"
+                    delay={ 1100 }
+                    stagger={ 40 }
+                  />
                 </Typography>
               ) }
             </Box>
           ) }
         </Grid>
-        <Grid size={ { xs: 12, md: 4 } } sx={ { height } }>
+        <Grid size={ { xs: 12, md: 4 } } sx={ { display: 'flex' } }>
           <TimeBlendImage
             dayImage={ secondaryImage }
             nightImage={ secondaryNightImage }
             alt={ secondaryAlt }
+            sx={ { backgroundColor: 'background.default', flex: 1 } }
           />
         </Grid>
       </LineGrid>

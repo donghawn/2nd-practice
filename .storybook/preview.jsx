@@ -1,5 +1,6 @@
 import { TimelineProvider } from '../src/app/TimelineProvider';
 import { FloatingTimelineControl } from '../src/components/navigation/FloatingTimelineControl';
+import { BrowserRouter } from 'react-router-dom';
 
 // Google Fonts 로드 (Material Symbols + 기본 폰트)
 const googleFonts = [
@@ -59,12 +60,14 @@ const preview = {
   },
   decorators: [
     (Story) => (
-      <TimelineProvider initialHour={12}>
-        <div style={{ width: '100%', paddingTop: '40px' }}>
-          <Story />
-        </div>
-        <FloatingTimelineControl />
-      </TimelineProvider>
+      <BrowserRouter>
+        <TimelineProvider initialHour={12}>
+          <div style={{ width: '100%', paddingTop: '40px' }}>
+            <Story />
+          </div>
+          <FloatingTimelineControl />
+        </TimelineProvider>
+      </BrowserRouter>
     ),
   ],
 };
